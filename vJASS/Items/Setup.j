@@ -102,6 +102,7 @@ scope Setup
             call ShopAddItem(shop, GobletOfFire.code, mana + health + spellPower + regeneration)
             call ShopAddItem(shop, HolySword.code, damage + spellPower + regeneration + attackSpeed)
             call ShopAddItem(shop, GreedAxe.code, damage + attackSpeed)
+            call ShopAddItem(shop, DespotCrown.code, spellPower + intelligence + attackSpeed + damage)
             call ShopAddItem(shop, CrowsMantle.code, mana + armor + regeneration)
             call ShopAddItem(shop, BlackArmor.code, health + armor + damage)
             call ShopAddItem(shop, HornOfCenarius.code, spellPower + intelligence + regeneration)
