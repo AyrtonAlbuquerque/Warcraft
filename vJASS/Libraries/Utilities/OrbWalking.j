@@ -26,7 +26,7 @@ library OrbWalking requires RegisterPlayerUnitEvent, Utilities
 
                 if (order == "smart" or order == "attack") and IsUnitEnemy(target, owner) and IsUnitInRange(source, target, range) then
                     call BlzResetUnitAttack(source, 0)
-                    call BlzSetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_DAMAGE_POINT, 0, 0)
+                    call BlzSetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_DAMAGE_POINT, 0, 0.15)
                     call BlzSetUnitFacingEx(source, AngleBetweenCoordinates(GetUnitX(source), GetUnitY(source), GetUnitX(target), GetUnitY(target))*bj_RADTODEG)
                 elseif order == "attack" and target == null then
                     set g = CreateGroup()
@@ -38,7 +38,7 @@ library OrbWalking requires RegisterPlayerUnitEvent, Utilities
                         exitwhen u == null
                             if UnitAlive(u) and IsUnitEnemy(u, owner) and IsUnitInRange(source, u, range) and not BlzIsUnitInvulnerable(u) then
                                 call BlzResetUnitAttack(source, 0)
-                                call BlzSetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_DAMAGE_POINT, 0, 0)
+                                call BlzSetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_DAMAGE_POINT, 0, 0.15)
                                 call BlzSetUnitFacingEx(source, AngleBetweenCoordinates(GetUnitX(source), GetUnitY(source), GetUnitX(u), GetUnitY(u))*bj_RADTODEG)
                                 exitwhen true
                             endif
