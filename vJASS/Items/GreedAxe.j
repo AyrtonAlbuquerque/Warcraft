@@ -10,6 +10,10 @@ scope GreedAxe
         return 0.25
     endfunction
 
+    private constant function GetMaxAvarice takes nothing returns real
+        return 1.
+    endfunction
+
     private constant function GetAvarice takes nothing returns real
         return 0.02
     endfunction
@@ -31,7 +35,7 @@ scope GreedAxe
     endfunction
 
     private function GetBonusCriticalDamage takes unit source, integer level, player owner returns real
-        return R2I(GetPlayerState(owner, PLAYER_STATE_RESOURCE_GOLD) / GetAvariceGold()) * GetAvarice()
+        return RMinBJ(R2I(GetPlayerState(owner, PLAYER_STATE_RESOURCE_GOLD) / GetAvariceGold()) * GetAvarice(), GetMaxAvarice())
     endfunction
 
     /* ----------------------------------------------------------------------------------------- */
@@ -77,16 +81,19 @@ scope GreedAxe
         endmethod
 
         private method onTooltip takes unit u, item i, integer id returns string
-            return "|cffffcc00Gives|r:\n+ |cffffcc0045|r Damage\n+ |cffffcc0025%|r Critical Chance\n+ |cffffcc0020%|r Critical Damage\n+ |cffffcc0020%|r Armor Penetration\n\n|cff00ff00Passive|r: |cffffcc00Pillage|r: After hitting a |cffffcc00Critical Strike|r gain |cffffcc00" + N2S(GetAttackSpeedBonus() * 100, 0) + "%|r |cffffcc00Attack Speed|r for |cffffcc00" + N2S(GetDuration(), 0) + "|r seconds and every attack grants |cffffcc00Gold|r equal to |cffffcc00" + N2S(GetFactor() * 100, 1) + "%|r (|cffffcc00" + N2S(GetHeroFactor() * 100, 0) + "%|r against |cffffcc00Heroes|r and |cffffcc00High-Level|r units) of the damage dealt.\n\n|cff00ff00Passive|r: |cffffcc00Avarice|r: Gain |cffffcc00" + N2S(GetAvarice() * 100, 0) + "%|r Critical Damage|r for every |cffffcc00" + I2S(GetAvariceGold()) + " Gold.|r\n\nGold Granted: |cffffcc00" + I2S(gained[id]) + "|r\nBonus |cffffcc00Critical Damage|r: " + "|cffffcc00" + N2S(GetBonusCriticalDamage(u, GetWidgetLevel(u), GetOwningPlayer(u)) * 100, 0) + "%|r"
+            return "|cffffcc00Gives|r:\n+ |cffffcc0045|r Damage\n+ |cffffcc0025%|r Critical Chance\n+ |cffffcc0020%|r Critical Damage\n+ |cffffcc0020%|r Armor Penetration\n\n|cff00ff00Passive|r: |cffffcc00Pillage|r: After hitting a |cffffcc00Critical Strike|r gain |cffffcc00" + N2S(GetAttackSpeedBonus() * 100, 0) + "%|r |cffffcc00Attack Speed|r for |cffffcc00" + N2S(GetDuration(), 0) + "|r seconds and every attack grants |cffffcc00Gold|r equal to |cffffcc00" + N2S(GetFactor() * 100, 1) + "%|r (|cffffcc00" + N2S(GetHeroFactor() * 100, 0) + "%|r against |cffffcc00Heroes|r and |cffffcc00High-Level|r units) of the damage dealt.\n\n|cff00ff00Passive|r: |cffffcc00Avarice|r: Gain |cffffcc00" + N2S(GetAvarice() * 100, 0) + "%|r Critical Damage|r for every |cffffcc00" + I2S(GetAvariceGold()) + " Gold|r up to a miximum of |cffffcc00" + N2S(GetMaxAvarice() * 100, 0) + "%|r. \n\nGold Granted: |cffffcc00" + I2S(gained[id]) + "|r\nBonus |cffffcc00Critical Damage|r: " + "|cffffcc00" + N2S(GetBonusCriticalDamage(u, GetWidgetLevel(u), GetOwningPlayer(u)) * 100, 0) + "%|r"
         endmethod
 
         private static method onPeriod takes nothing returns nothing
             local thistype this = GetTimerData(GetExpiredTimer())
+            local real value
 
             if UnitHasItemOfType(unit, code) then
-                call AddUnitBonus(unit, type, -bonus)
-                set bonus = GetBonusCriticalDamage(unit, GetWidgetLevel(unit), player)
-                call AddUnitBonus(unit, type, bonus)
+                set value = GetBonusCriticalDamage(unit, GetWidgetLevel(unit), player)
+
+                call AddUnitBonus(unit, type, value - bonus)
+                
+                set bonus = value
             else
                 call destroy()
             endif

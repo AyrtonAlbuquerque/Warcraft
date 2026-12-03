@@ -3,14 +3,14 @@ scope RuneCarvedRing
     /*                                       Configuration                                       */
     /* ----------------------------------------------------------------------------------------- */
     function GetBonus takes unit source returns real
-        return 0.02 * BlzGetUnitMaxMana(source)
+        return 0.01 * BlzGetUnitMaxMana(source)
     endfunction
 
     private function GetBonusMana takes unit source returns integer
         if IsUnitType(source, UNIT_TYPE_HERO) or GetWidgetLevel(source) >= 6 then
             return 10
         else
-            return 3
+            return 2
         endif
     endfunction
 
@@ -39,7 +39,7 @@ scope RuneCarvedRing
         endmethod
 
         method onTooltip takes unit u, item i, integer id returns string
-            return "|cffffcc00Gives|r:\n+ |cffffcc00500|r Mana\n+ |cffffcc0020%|r Healing\n+ |cffffcc0050|r Spell Power\n+ |cffffcc008|r Mana Regeneration\n\n|cff00ff00Passive|r: |cffffcc00Inner Focus|r: Gain |cff00ff00" + N2S(GetBonus(u), 0) + " Health Regeneration|r\n\n|cff00ff00Passive|r: |cffffcc00Limitless Flow|r: Killing an enemy unit increases |cff00ffffMax Mana|r by |cff00ffff3|r (|cff00ffff10|r for |cffffcc00Heroes|r or |cffffcc00High Level|r units).\n\nBonus Mana: |cff00ffff" + N2S(bonus[id], 0) + "|r"
+            return "|cffffcc00Gives|r:\n+ |cffffcc00500|r Mana\n+ |cffffcc0020%|r Healing\n+ |cffffcc0050|r Spell Power\n+ |cffffcc008|r Mana Regeneration\n\n|cff00ff00Passive|r: |cffffcc00Inner Focus|r: Gain |cff00ff00" + N2S(GetBonus(u), 0) + " Health Regeneration|r\n\n|cff00ff00Passive|r: |cffffcc00Limitless Flow|r: Killing an enemy unit increases |cff00ffffMax Mana|r by |cff00ffff2|r (|cff00ffff10|r for |cffffcc00Heroes|r or |cffffcc00High Level|r units).\n\nBonus Mana: |cff00ffff" + N2S(bonus[id], 0) + "|r"
         endmethod
 
         private method onPeriod takes nothing returns boolean

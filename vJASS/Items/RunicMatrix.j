@@ -127,17 +127,17 @@ scope RunicMatrix
                                 set marked[id] = self
 
                                 if self.type == 1 then
-                                    set self.effect = AddSpecialEffectTarget("Sweep_Blood_Small.mdl", self.unit, "overhead")
+                                    set self.effect = AddSpecialEffectTarget("RedRune.mdl", self.unit, "overhead")
                                 elseif self.type == 2 then
-                                    set self.effect = AddSpecialEffectTarget("Sweep_Black_Frost_Small.mdl", self.unit, "overhead")
+                                    set self.effect = AddSpecialEffectTarget("TealRune.mdl", self.unit, "overhead")
                                 elseif self.type == 3 then
-                                    set self.effect = AddSpecialEffectTarget("Sweep_Wind_Small.mdl", self.unit, "overhead")
+                                    set self.effect = AddSpecialEffectTarget("GrayRune.mdl", self.unit, "overhead")
                                 elseif self.type == 4 then
-                                    set self.effect = AddSpecialEffectTarget("Sweep_Soul_Small.mdl", self.unit, "overhead")
+                                    set self.effect = AddSpecialEffectTarget("GreenRune.mdl", self.unit, "overhead")
                                 elseif self.type == 5 then
-                                    set self.effect = AddSpecialEffectTarget("Sweep_Astral_Small.mdl", self.unit, "overhead")
+                                    set self.effect = AddSpecialEffectTarget("BlueRune.mdl", self.unit, "overhead")
                                 elseif self.type == 6 then
-                                    set self.effect = AddSpecialEffectTarget("Sweep_Fire_Small.mdl", self.unit, "overhead")
+                                    set self.effect = AddSpecialEffectTarget("GoldRune.mdl", self.unit, "overhead")
                                 endif
 
                                 call TimerStart(self.timer, GetMarkDuration(), false, function thistype.onExpire)

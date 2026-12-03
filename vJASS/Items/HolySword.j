@@ -45,7 +45,7 @@ scope HolySword
                     call AddUnitBonusTimed(source, BONUS_ATTACK_SPEED, GetAttacSpeedBonus(hit), GetDuration())
 
                     if HealUnit(source, source, damage * GetHealFactor(), HEALTH, false) then
-                        call DestroyEffect(AddSpecialEffectTarget("HolyLight2.mdl", hit, "origin"))
+                        call DestroyEffect(AddSpecialEffectTarget("HolyStrike.mdl", hit, "origin"))
                     endif
                 endif
             endif

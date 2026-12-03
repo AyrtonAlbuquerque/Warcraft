@@ -29,9 +29,9 @@ scope DespotCrown
         real magicPenetration = 0.15
 
         private unit unit
-        private real bonus
         private integer key
         private integer prev
+        private integer bonus
 
         private method destroy takes nothing returns nothing
             call AddUnitBonus(unit, type[key], -bonus)
@@ -49,16 +49,16 @@ scope DespotCrown
         endmethod
 
         private method onPeriod takes nothing returns boolean
-            local real value = GetBonus(unit, type[key])
+            local integer value = R2I(GetBonus(unit, type[key]))
 
-            if type[key] == prev then
-                call AddUnitBonus(unit, type[key], value - bonus)
-            else
+            if type[key] != prev then
                 call AddUnitBonus(unit, prev, -bonus)
-                call AddUnitBonus(unit, type[key], value)
 
+                set bonus = 0
                 set prev = type[key]
             endif
+
+            call AddUnitBonus(unit, type[key], value - bonus)
 
             set bonus = value
 
@@ -74,11 +74,21 @@ scope DespotCrown
                 set key = id
                 set prev = BONUS_DAMAGE
                 set type[id] = BONUS_DAMAGE
-                set bonus = GetBonus(u, type[id])
+                set bonus = R2I(GetBonus(u, type[id]))
 
                 call AddUnitBonus(unit, type[id], bonus)
                 call StartTimer(0.5, true, this, id)
             endif
+
+            if type[id] == BONUS_DAMAGE then
+                call SetUnitItemTypeIconPath(u, code, "ReplaceableTextures\\CommandButtons\\BTNDespotCrownBlue.blp")
+            else
+                call SetUnitItemTypeIconPath(u, code, "ReplaceableTextures\\CommandButtons\\BTNDespotCrown.blp")
+            endif
+        endmethod
+
+        private method onDrop takes unit u, item i returns nothing
+            call BlzSetItemIconPath(i, "ReplaceableTextures\\CommandButtons\\BTNDespotCrown.blp")
         endmethod
 
         private static method onDamage takes nothing returns nothing
@@ -92,8 +102,12 @@ scope DespotCrown
         private static method onCast takes nothing returns nothing
             if type[Spell.source.id] == BONUS_DAMAGE then
                 set type[Spell.source.id] = BONUS_SPELL_POWER
+
+                call SetUnitItemTypeIconPath(Spell.source.unit, code, "ReplaceableTextures\\CommandButtons\\BTNDespotCrownBlue.blp")
             else
                 set type[Spell.source.id] = BONUS_DAMAGE
+
+                call SetUnitItemTypeIconPath(Spell.source.unit, code, "ReplaceableTextures\\CommandButtons\\BTNDespotCrown.blp")
             endif
         endmethod
 

@@ -73,6 +73,27 @@ library CrowdControl requires optional Tenacity
             return false
         endmethod
 
+        static method isCrowdControlled takes unit target returns boolean
+            local integer i = 0
+            local thistype this
+
+            if UnitAlive(target) then
+                loop
+                    exitwhen i > index
+                        set this = struct[array[i]]
+
+                        if this != 0 then
+                            if isApplied.exists then
+                                exitwhen isApplied(target)
+                            endif
+                        endif
+                    set i = i + 1
+                endloop
+            endif
+
+            return i <= index
+        endmethod
+
         static method dispel takes unit target, integer control returns boolean
             local thistype this = struct[control]
 
@@ -180,6 +201,10 @@ library CrowdControl requires optional Tenacity
 
     function UnitApplyCrowdControl takes integer control, unit source, unit target, real value, real angle, real duration, string model, string point, boolean stack returns boolean
         return CrowdControl.apply(control, source, target, value, angle, duration, model, point, stack)
+    endfunction
+
+    function IsUnitCrowdControlled takes unit target returns boolean
+        return CrowdControl.isCrowdControlled(target)
     endfunction
 
     function GetCrowdControlSource takes nothing returns unit

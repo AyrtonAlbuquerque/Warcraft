@@ -71,6 +71,28 @@ OnInit("CrowdControl", function(requires)
             return false
         end
 
+        function CrowdControl.isCrowdControlled(unit)
+            local self
+            local result = false
+            
+            if UnitAlive(unit) then
+                for i = 1, index do
+                    self = struct[i]
+
+                    if self then
+                        if self.isApplied then
+                            if self:isApplied(unit) then
+                                result = true
+                                break
+                            end
+                        end
+                    end
+                end
+            end
+
+            return result
+        end
+
         function CrowdControl.dispel(unit, control)
             local self = struct[control]
 
@@ -177,6 +199,10 @@ OnInit("CrowdControl", function(requires)
 
     function UnitApplyCrowdControl(control, source, target, value, angle, duration, model, point, stack)
         return CrowdControl.apply(control, source, target, value, angle, duration, model, point, stack)
+    end
+
+    function IsUnitCrowdControlled(unit)
+        return CrowdControl.isCrowdControlled(unit)
     end
 
     function GetCrowdControlSource()

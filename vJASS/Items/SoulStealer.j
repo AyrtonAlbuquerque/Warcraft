@@ -6,6 +6,10 @@ scope SoulStealer
         return 1
     endfunction
 
+    private constant function GetMaxCharges takes nothing returns integer
+        return 100
+    endfunction
+
     private constant function GetPermanentLevel takes nothing returns integer
         return 6
     endfunction
@@ -88,11 +92,13 @@ scope SoulStealer
                 if IsUnitType(target, UNIT_TYPE_HERO) or GetWidgetLevel(target) >= GetPermanentLevel() then
                     call UnitAddStat(source, GetBonus(), GetBonus(), GetBonus())
                 else
-                    set bonus = bonus + GetBonus()
+                    if bonus < GetMaxCharges() then
+                        set bonus = bonus + GetBonus()
 
-                    call AddUnitBonus(source, BONUS_AGILITY, GetBonus())
-                    call AddUnitBonus(source, BONUS_STRENGTH, GetBonus())
-                    call AddUnitBonus(source, BONUS_INTELLIGENCE, GetBonus())
+                        call AddUnitBonus(source, BONUS_AGILITY, GetBonus())
+                        call AddUnitBonus(source, BONUS_STRENGTH, GetBonus())
+                        call AddUnitBonus(source, BONUS_INTELLIGENCE, GetBonus())
+                    endif
                 endif
                 
                 call SetUnitItemTypeCharges(source, code, bonus)
