@@ -36,7 +36,7 @@ scope EnhancedHammer
                     .isAlive()
                     .enemyOf(Damage.source.player)
                     .isNot().ofType(UNIT_TYPE_STRUCTURE)
-                    .damage(Damage.source.unit, Damage.amount * GetDamageFactor(), ATTACK_TYPE_HERO, DAMAGE_TYPE_UNIVERSAL, 0, thistype.forGroup)
+                    .damage(Damage.source.unit, Damage.amount * GetDamageFactor(), ATTACK_TYPE_HERO, DAMAGE_TYPE_ENHANCED, 0, thistype.forGroup)
                     .destroy()
             endif
         endmethod

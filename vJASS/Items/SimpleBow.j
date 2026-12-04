@@ -11,6 +11,7 @@ scope SimpleBow
             if UnitHasItemOfType(source, code) and IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) then
                 if GetRandomInt(1, 100) <= 15 then
                     call UnitAddAbility(source, ability)
+                    call BlzSetAbilityRealLevelField(BlzGetUnitAbility(source, ability), ABILITY_RLF_AREA_OF_EFFECT, 0, BlzGetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_RANGE, 0) + 50)
                 else
                     call UnitRemoveAbility(source, ability)
                 endif

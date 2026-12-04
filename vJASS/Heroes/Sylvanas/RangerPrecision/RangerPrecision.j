@@ -93,9 +93,11 @@ library RangerPrecision requires DamageInterface, RegisterPlayerUnitEvent, NewBo
                         if enabled[id] then
                             call UnitRemoveAbility(source, WITHERING_FIRE_NORMAL)
                             call UnitAddAbility(source, WITHERING_FIRE_CURSED)
+                            call BlzSetAbilityRealLevelField(BlzGetUnitAbility(source, WITHERING_FIRE_CURSED), ABILITY_RLF_AREA_OF_EFFECT, 0, BlzGetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_RANGE, 0) + 50)
                         else
                             call UnitRemoveAbility(source, WITHERING_FIRE_CURSED)
                             call UnitAddAbility(source, WITHERING_FIRE_NORMAL)
+                            call BlzSetAbilityRealLevelField(BlzGetUnitAbility(source, WITHERING_FIRE_NORMAL), ABILITY_RLF_AREA_OF_EFFECT, 0, BlzGetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_RANGE, 0) + 50)
                         endif
                     elseif count[id] > attacks then
                         set count[id] = 0
@@ -106,9 +108,11 @@ library RangerPrecision requires DamageInterface, RegisterPlayerUnitEvent, NewBo
                     if enabled[id] then
                         call UnitRemoveAbility(source, WITHERING_FIRE_NORMAL)
                         call UnitAddAbility(source, WITHERING_FIRE_CURSED)
+                        call BlzSetAbilityRealLevelField(BlzGetUnitAbility(source, WITHERING_FIRE_CURSED), ABILITY_RLF_AREA_OF_EFFECT, 0, BlzGetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_RANGE, 0) + 50)
                     else
                         call UnitRemoveAbility(source, WITHERING_FIRE_CURSED)
                         call UnitAddAbility(source, WITHERING_FIRE_NORMAL)
+                        call BlzSetAbilityRealLevelField(BlzGetUnitAbility(source, WITHERING_FIRE_NORMAL), ABILITY_RLF_AREA_OF_EFFECT, 0, BlzGetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_RANGE, 0) + 50)
                     endif
                 endif
             endif

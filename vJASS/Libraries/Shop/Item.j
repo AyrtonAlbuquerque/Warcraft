@@ -37,6 +37,7 @@ library Item requires Table, RegisterPlayerUnitEvent, optional NewBonus, optiona
         real missChance = 0
         real spellPower = 0
         real healthRegen = 0
+        real attackRange = 0
         real attackSpeed = 0
         real intelligence = 0
         real tenacityFlat = 0
@@ -422,6 +423,7 @@ library Item requires Table, RegisterPlayerUnitEvent, optional NewBonus, optiona
                     call LinkBonusToItem(u, BONUS_SIGHT_RANGE, sightRange, i)
                     call LinkBonusToItem(u, BONUS_HEALTH_REGEN, healthRegen, i)
                     call LinkBonusToItem(u, BONUS_MANA_REGEN, manaRegen, i)
+                    call LinkBonusToItem(u, BONUS_ATTACK_RANGE, attackRange, i)
                     call LinkBonusToItem(u, BONUS_ATTACK_SPEED, attackSpeed, i)
                     call LinkBonusToItem(u, BONUS_MAGIC_RESISTANCE, magicResistance, i)
                     call LinkBonusToItem(u, BONUS_PIERCE_CHANCE, pierce, i)

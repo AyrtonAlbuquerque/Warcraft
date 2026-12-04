@@ -91,9 +91,11 @@ OnInit("RangerPrecision", function (requires)
                         if enabled[source] then
                             UnitRemoveAbility(source, WITHERING_FIRE_NORMAL)
                             UnitAddAbility(source, WITHERING_FIRE_CURSED)
+                            BlzSetAbilityRealLevelField(BlzGetUnitAbility(source, WITHERING_FIRE_CURSED), ABILITY_RLF_AREA_OF_EFFECT, 0, BlzGetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_RANGE, 0) + 50)
                         else
                             UnitRemoveAbility(source, WITHERING_FIRE_CURSED)
                             UnitAddAbility(source, WITHERING_FIRE_NORMAL)
+                            BlzSetAbilityRealLevelField(BlzGetUnitAbility(source, WITHERING_FIRE_NORMAL), ABILITY_RLF_AREA_OF_EFFECT, 0, BlzGetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_RANGE, 0) + 50)
                         end
                     elseif count[source] > attacks then
                         count[source] = 0
@@ -104,9 +106,11 @@ OnInit("RangerPrecision", function (requires)
                     if enabled[source] then
                         UnitRemoveAbility(source, WITHERING_FIRE_NORMAL)
                         UnitAddAbility(source, WITHERING_FIRE_CURSED)
+                        BlzSetAbilityRealLevelField(BlzGetUnitAbility(source, WITHERING_FIRE_CURSED), ABILITY_RLF_AREA_OF_EFFECT, 0, BlzGetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_RANGE, 0) + 50)
                     else
                         UnitRemoveAbility(source, WITHERING_FIRE_CURSED)
                         UnitAddAbility(source, WITHERING_FIRE_NORMAL)
+                        BlzSetAbilityRealLevelField(BlzGetUnitAbility(source, WITHERING_FIRE_NORMAL), ABILITY_RLF_AREA_OF_EFFECT, 0, BlzGetUnitWeaponRealField(source, UNIT_WEAPON_RF_ATTACK_RANGE, 0) + 50)
                     end
                 end
             end

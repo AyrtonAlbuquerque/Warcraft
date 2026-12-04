@@ -100,6 +100,7 @@ scope Setup
             call ShopAddItem(shop, SoulBinder.code, damage)
             call ShopAddItem(shop, ArcaneBook.code, spellPower + cooldown + regeneration + intelligence)
             call ShopAddItem(shop, HandOfMidas.code, damage + attackSpeed + mana + regeneration)
+            call ShopAddItem(shop, ElvenQuiver.code, agility + damage + movement + regeneration)
             call ShopAddItem(shop, SoulStealer.code, damage + agility + strength + intelligence + attackSpeed)
             call ShopAddItem(shop, CommanderShield.code, health + armor)
             call ShopAddItem(shop, GobletOfFire.code, mana + health + spellPower + regeneration)
@@ -109,6 +110,8 @@ scope Setup
             call ShopAddItem(shop, CrowsMantle.code, mana + armor + regeneration)
             call ShopAddItem(shop, BlackArmor.code, health + armor + damage)
             call ShopAddItem(shop, HornOfCenarius.code, spellPower + intelligence + regeneration)
+            call ShopAddItem(shop, WarMace.code, health + damage + strength)
+            call ShopAddItem(shop, VoidSickle.code, damage + spellPower + agility + strength + intelligence)
             call ShopAddItem(shop, RunicMatrix.code, mana + health + cooldown + damage + attackSpeed + movement + regeneration + spellPower)
             call ShopAddItem(shop, ThundergodSpear.code, damage + spellPower + attackSpeed)
 
