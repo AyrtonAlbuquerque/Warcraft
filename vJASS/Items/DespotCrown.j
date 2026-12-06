@@ -81,9 +81,9 @@ scope DespotCrown
             endif
 
             if type[id] == BONUS_DAMAGE then
-                call SetUnitItemTypeIconPath(u, code, "ReplaceableTextures\\CommandButtons\\BTNDespotCrownBlue.blp")
-            else
                 call SetUnitItemTypeIconPath(u, code, "ReplaceableTextures\\CommandButtons\\BTNDespotCrown.blp")
+            else
+                call SetUnitItemTypeIconPath(u, code, "ReplaceableTextures\\CommandButtons\\BTNDespotCrownBlue.blp")
             endif
         endmethod
 

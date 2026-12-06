@@ -110,6 +110,7 @@ scope Setup
             call ShopAddItem(shop, CrowsMantle.code, mana + armor + regeneration)
             call ShopAddItem(shop, BlackArmor.code, health + armor + damage)
             call ShopAddItem(shop, HornOfCenarius.code, spellPower + intelligence + regeneration)
+            call ShopAddItem(shop, ChaosScepter.code, spellPower + intelligence + health)
             call ShopAddItem(shop, WarMace.code, health + damage + strength)
             call ShopAddItem(shop, VoidSickle.code, damage + spellPower + agility + strength + intelligence)
             call ShopAddItem(shop, RunicMatrix.code, mana + health + cooldown + damage + attackSpeed + movement + regeneration + spellPower)

@@ -122,8 +122,17 @@ scope WarMace
             endif
         endmethod
 
+        private static method onDeath takes nothing returns nothing
+            local thistype this = array[GetUnitUserData(GetTriggerUnit())]
+
+            if this != 0 then
+                call destroy()
+            endif
+        endmethod
+
         private static method onInit takes nothing returns nothing
             call RegisterItem(allocate(code), LifeCrystal.code, LifeCrystal.code, EnhancedHammer.code, RitualDagger.code, 0)
+            call RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_DEATH, function thistype.onDeath)
             call RegisterAttackDamageEvent(function thistype.onDamage)
         endmethod
     endstruct
