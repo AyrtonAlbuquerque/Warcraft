@@ -30,7 +30,7 @@ OnInit("WaterElemental", function (requires)
 
     -- The unit armor
     local function GetArmor(unit, level)
-        return 3. + GetUnitBonus(unit, BONUS_ARMOR)
+        return 3. + RMaxBJ(BlzGetUnitArmor(unit), 0) + (0.02 * GetUnitBonus(unit, BONUS_SPELL_POWER))
     end
 
     -- The unit duration

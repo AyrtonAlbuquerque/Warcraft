@@ -31,7 +31,7 @@ OnInit("Spell", function(requires)
         end
     })
 
-    Spell:property("id", { get = function(self) return GetSpellAbilityId()  end })
+    Spell:property("id", { get = function(self) return GetSpellAbilityId() end })
 
     Spell:property("level", { get = function(self) return GetUnitAbilityLevel(self.source.unit, self.id) end })
 
@@ -46,6 +46,10 @@ OnInit("Spell", function(requires)
         get = function(self) return Spell.targets end,
         set = function(self, unit) Spell.targets.unit = unit end
     })
+
+    Spell:property("item", { get = function(self) return GetSpellTargetItem() end })
+
+    Spell:property("destructable", { get = function(self) return GetSpellTargetDestructable() end })
 
     Spell:property("aoe", { 
         get = function(self) return BlzGetAbilityRealLevelField(self.ability, ABILITY_RLF_AREA_OF_EFFECT, self.level - 1) end,
@@ -85,6 +89,14 @@ OnInit("Spell", function(requires)
     Spell:property("tooltip", { 
         get = function(self) return BlzGetAbilityStringLevelField(self.ability, ABILITY_SLF_TOOLTIP_NORMAL_EXTENDED, self.level - 1) end,
         set = function(self, value) BlzSetAbilityStringLevelField(self.ability, ABILITY_SLF_TOOLTIP_NORMAL_EXTENDED, self.level - 1, value) end
+    })
+
+    Spell:property("isItem", { 
+        get = function(self) 
+            local order = GetUnitCurrentOrder(self.source.unit)
+
+            return order >= 852008 and order <= 852013
+        end 
     })
 
     Spell:property("isAlly", { get = function(self) return IsUnitAlly(self.target.unit, self.source.player) end })

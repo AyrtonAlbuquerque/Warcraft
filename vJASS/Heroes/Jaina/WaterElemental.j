@@ -30,7 +30,7 @@ library WaterElemental requires Spell, NewBonus, Indexer, Utilities
 
     // The unit armor
     private function GetArmor takes unit source, integer level returns real
-        return 3. + GetUnitBonus(source, BONUS_ARMOR)
+        return 3. + RMaxBJ(BlzGetUnitArmor(source), 0) + (0.02 * GetUnitBonus(source, BONUS_SPELL_POWER))
     endfunction
 
     // The unit duration

@@ -89,6 +89,14 @@ library Spell requires Unit, Table, RegisterPlayerUnitEvent
             set targets.unit = value
         endmethod
 
+        static method operator item takes nothing returns item
+            return GetSpellTargetItem()
+        endmethod
+
+        static method operator destructable takes nothing returns destructable
+            return GetSpellTargetDestructable()
+        endmethod
+
         static method operator aoe takes nothing returns real
             return BlzGetAbilityRealLevelField(ability, ABILITY_RLF_AREA_OF_EFFECT, level - 1)
         endmethod
@@ -151,6 +159,12 @@ library Spell requires Unit, Table, RegisterPlayerUnitEvent
 
         static method operator tooltip= takes string value returns nothing
             call BlzSetAbilityStringLevelField(ability, ABILITY_SLF_TOOLTIP_NORMAL_EXTENDED, level - 1, value)
+        endmethod
+
+        static method operator isItem takes nothing returns boolean
+            local integer order = GetUnitCurrentOrder(source.unit)
+
+            return order >= 852008 and order <= 852013
         endmethod
 
         static method operator isAlly takes nothing returns boolean

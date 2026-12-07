@@ -12,7 +12,7 @@ library Effect requires Modules, WorldBounds
         private real angle
         private real rotation
         private string path
-        private integer animtype
+        private string animtype
         private integer playerColor
         private integer transparency
 
@@ -138,16 +138,16 @@ library Effect requires Modules, WorldBounds
             endloop
         endmethod
         
-        method operator animation takes nothing returns integer
+        method operator animation takes nothing returns string
             return animtype
         endmethod
 
-        method operator animation= takes integer animType returns nothing
+        method operator animation= takes string name returns nothing
             local List node = attachments.next
 
-            set animtype = animType
+            set animtype = name
 
-            call BlzPlaySpecialEffect(effect, ConvertAnimType(animtype))
+            call BlzSetSpecialEffectAnimation(effect, name)
 
             loop
                 exitwhen node == attachments
@@ -299,7 +299,7 @@ library Effect requires Modules, WorldBounds
             set time = 1
             set size = scale
             set path = model
-            set animtype = 0
+            set animtype = null
             set playerColor = 0
             set transparency = 0
             set attachments = List.create()

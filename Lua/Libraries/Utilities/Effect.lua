@@ -112,7 +112,7 @@ OnInit("Effect", function(requires)
         set = function(self, value)
             self._animation = value
 
-            BlzPlaySpecialEffect(self.effect, ConvertAnimType(value))
+            BlzSetSpecialEffectAnimation(self.effect, value)
 
             for _, attachment in pairs(self.attachments) do
                 attachment.animation = value
@@ -247,7 +247,7 @@ OnInit("Effect", function(requires)
         this._scale = scale
         this._model = model
         this._timeScale = 1
-        this._animation = 0
+        this._animation = nil
         this._playercolor = 0
         this._transparency = 0
         this.attachments = List.create()

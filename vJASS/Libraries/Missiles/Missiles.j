@@ -1001,11 +1001,11 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
             return time
         endmethod
 
-        method operator animation= takes integer animType returns nothing
-            set effect.animation = animType
+        method operator animation= takes string name returns nothing
+            set effect.animation = name
         endmethod
 
-        method operator animation takes nothing returns integer
+        method operator animation takes nothing returns string
             return effect.animation
         endmethod
 

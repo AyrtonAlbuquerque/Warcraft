@@ -53,7 +53,7 @@ library LivingTide requires Spell, Missiles, Utilities, MouseUtils, Modules, Hea
 
     // The mana cost amount per range increment
     private function GetManaCostPerIncrement takes unit source, integer level returns real
-        return 5.
+        return 10.
     endfunction
 
     // The unit filter for damage
@@ -115,7 +115,7 @@ library LivingTide requires Spell, Missiles, Utilities, MouseUtils, Modules, Hea
         endmethod
 
         private method onTooltip takes unit source, integer level, ability spell returns string
-            return "|cffffcc00Jaina|r conjures a |cffffcc00Living Tide|r at the target location that follows the cursor at constant speed and deals |cff00ffff" + N2S(GetDamagePerSecond(source, level), 0) + " Magic|r damage to enemy units within |cffffcc00" + N2S(GetCollision(source, level), 0) + " AoE|r and heals her |cffffcc00Water Elementals|r for the same amount. |cffffcc00Jaina|r can keep the |cffffcc00Living Tide|r alive for as long as she has mana or until being interrupted. Drains |cffffcc00" + N2S(GetBaseManaCostPerSecond(source, level), 0) + "|r mana per second. Mana drain is increased by |cffffcc00" + N2S(GetManaCostPerIncrement(source, level), 0) + "|r for every |cffffcc00" + N2S(GetManaCostRangeIncrement(source, level), 0) + "|r range between |cffffcc00Jaina|r and the |cffffcc00Living Tide|r."
+            return "|cffffcc00Jaina|r conjures a |cffffcc00Living Tide|r at the target location that follows the cursor at constant speed and deals |cff00ffff" + N2S(GetDamagePerSecond(source, level), 0) + " Magic|r damage to enemy units within |cffffcc00" + N2S(GetCollision(source, level), 0) + " AoE|r and heals her |cffffcc00Water Elementals|r for the same amount. |cffffcc00Jaina|r can keep the |cffffcc00Living Tide|r alive for as long as she has mana or until being interrupted. Drains |cffffcc00" + N2S(GetBaseManaCostPerSecond(source, level), 0) + "|r |cff00ffffMana|r per second. |cff00ffffMana|r drain is increased by |cffffcc00" + N2S(GetManaCostPerIncrement(source, level), 0) + "|r for every |cffffcc00" + N2S(GetManaCostRangeIncrement(source, level), 0) + "|r range between |cffffcc00Jaina|r and the |cffffcc00Living Tide|r."
         endmethod
 
         private method onPeriod takes nothing returns boolean
