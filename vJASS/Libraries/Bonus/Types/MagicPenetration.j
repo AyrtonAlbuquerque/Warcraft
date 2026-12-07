@@ -101,6 +101,10 @@ library MagicPenetration requires NewBonus, DamageInterface, MagicResistance
             return value
         endmethod
 
+        method reset takes integer id returns nothing
+            set bonus[id] = 0
+        endmethod
+
         private static method onInit takes nothing returns nothing
             set BONUS_MAGIC_PENETRATION_FLAT = RegisterBonus(thistype.allocate())
         endmethod
@@ -131,6 +135,10 @@ library MagicPenetration requires NewBonus, DamageInterface, MagicResistance
             call Set(u, get(u) + value)
 
             return value
+        endmethod
+
+        method reset takes integer id returns nothing
+            set bonus[id] = 0
         endmethod
 
         private static method onDamage takes nothing returns nothing

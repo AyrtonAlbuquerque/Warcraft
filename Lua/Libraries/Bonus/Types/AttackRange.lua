@@ -49,5 +49,10 @@ OnInit(function(requires)
         end
     end
 
+    function AttackRange:reset(unit)
+        range[unit] = nil
+        acquisition[unit] = nil
+    end
+
     BONUS_ATTACK_RANGE = RegisterBonus(AttackRange.allocate())
 end)

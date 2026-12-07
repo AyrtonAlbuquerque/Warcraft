@@ -155,9 +155,17 @@ OnInit("CriticalStrike", function(requires)
         end
     end
 
+    function Critical.onDeindex()
+        local unit = GetIndexUnit()
+
+        chance[unit] = nil
+        multiplier[unit] = nil
+    end
+
     function Critical.onInit()
         if Damage and USE_DAMAGE then
             RegisterAttackDamagingEvent(Critical.onDamage)
+            RegisterUnitDeindexEvent(Critical.onDeindex)
         end
     end
 

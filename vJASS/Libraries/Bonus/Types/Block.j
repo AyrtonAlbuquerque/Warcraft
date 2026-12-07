@@ -47,6 +47,10 @@ scope Block
             return value
         endmethod
 
+        method reset takes integer id returns nothing
+            set block[id] = 0
+        endmethod
+
         private static method onDamage takes nothing returns nothing
             static if LIBRARY_DamageInterface then
                 if Damage.isAttack and Damage.amount > 0 and block[Damage.target.id] > 0 then

@@ -43,6 +43,10 @@ OnInit(function(requires)
         return value
     end
 
+    function Block:reset(unit)
+        bonus[unit] = nil
+    end
+
     function Block.onDamage()
         if Damage then
             if Damage.isAttack and Damage.amount > 0 and (bonus[Damage.target.unit] or 0) > 0 then

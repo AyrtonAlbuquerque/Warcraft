@@ -203,9 +203,17 @@ library CriticalStrike requires ArcingFloatingText, NewBonus, optional DamageInt
             endif
         endmethod
 
+        private static method onDeindex takes nothing returns nothing
+            local integer id = GetUnitUserData(GetIndexUnit())
+
+            set chance[id] = 0
+            set multiplier[id] = 0
+        endmethod
+
         private static method onInit takes nothing returns nothing
             static if LIBRARY_DamageInterface and USE_DAMAGE_INTERFACE then
                 call RegisterAttackDamagingEvent(function thistype.onDamage)
+                call RegisterUnitDeindexEvent(function thistype.onDeindex)
             endif
         endmethod
     endstruct

@@ -22,6 +22,10 @@ scope SpellPower
             return value
         endmethod
 
+        method reset takes integer id returns nothing
+            set power[id] = 0
+        endmethod
+
         private static method onInit takes nothing returns nothing
             set BONUS_SPELL_POWER = RegisterBonus(thistype.allocate())
         endmethod

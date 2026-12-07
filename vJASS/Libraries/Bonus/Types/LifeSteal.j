@@ -53,6 +53,10 @@ scope LifeSteal
             return value
         endmethod
 
+        method reset takes integer id returns nothing
+            set steal[id] = 0
+        endmethod
+
         private static method onDamage takes nothing returns nothing
             static if LIBRARY_DamageInterface then
                 if Damage.amount > 0 and Damage.isAttack and steal[Damage.source.id] > 0 and not Damage.target.isStructure then

@@ -23,6 +23,10 @@ OnInit(function(requires)
         return value
     end
 
+    function SpellVamp:reset(unit)
+        bonus[unit] = nil
+    end
+
     function SpellVamp.onDamage()
         if Damage.amount > 0 and Damage.isSpell and (bonus[Damage.source.unit] or 0) > 0 and not Damage.target.isStructure then
             if Heal then

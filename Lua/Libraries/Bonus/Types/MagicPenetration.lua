@@ -26,6 +26,10 @@ OnInit("MagicPenetration", function(requires)
         return value
     end
 
+    function MagicPenetration:reset(unit)
+        MagicPenetration.bonus[unit] = nil
+    end
+
     function MagicPenetration.onDamage()
         if Damage.isSpell and Damage.premitigation > 0 then
             Damage.amount = Damage.premitigation * (1 - GetMagicReduction(Damage.source.unit, Damage.target.unit))

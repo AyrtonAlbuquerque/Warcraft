@@ -83,6 +83,12 @@ OnInit("Evasion", function(requires)
         end
     end
 
+    function Evasion:reset(unit)
+        evasion[unit] = nil
+        pierce[unit] = nil
+        miss[unit] = nil
+    end
+
     function Evasion:add(unit, value)
         self:set(unit, self:get(unit) + value)
 

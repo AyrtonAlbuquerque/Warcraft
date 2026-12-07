@@ -101,6 +101,10 @@ library ArmorPenetration requires NewBonus, DamageInterface
             return value
         endmethod
 
+        method reset takes integer id returns nothing
+            set bonus[id] = 0
+        endmethod
+
         private static method onInit takes nothing returns nothing
             set BONUS_ARMOR_PENETRATION_FLAT = RegisterBonus(thistype.allocate())
         endmethod
@@ -131,6 +135,10 @@ library ArmorPenetration requires NewBonus, DamageInterface
             call Set(u, get(u) + value)
 
             return value
+        endmethod
+
+        method reset takes integer id returns nothing
+            set bonus[id] = 0
         endmethod
 
         private static method onDamage takes nothing returns nothing

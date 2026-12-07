@@ -217,7 +217,22 @@ OnInit("Bonus", function(requires)
         end
     end
 
+    function Bonus.onDeindex()
+        local self
+        
+        for i = 1, index do
+            self = struct[i]
+
+            if self then
+                if self.reset then
+                    self:reset(GetIndexUnit())
+                end
+            end
+        end
+    end
+
     function Bonus.onInit()
+        RegisterUnitDeindexEvent(Bonus.onDeindex)
         RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_DROP_ITEM, Bonus.__onDrop)
     end
 

@@ -48,6 +48,10 @@ OnInit("MagicResistance", function(requires)
         return value
     end
 
+    function MagicResistance:reset(unit)
+        resistance[unit] = nil
+    end
+
     BONUS_MAGIC_RESISTANCE = RegisterBonus(MagicResistance.allocate())
 
     -- ----------------------------------------------------------------------------------------- --

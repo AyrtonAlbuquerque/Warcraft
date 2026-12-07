@@ -21,5 +21,9 @@ OnInit(function(requires)
         return value
     end
 
+    function SpellPower:reset(unit)
+        bonus[unit] = nil
+    end
+
     BONUS_SPELL_POWER = RegisterBonus(SpellPower.allocate())
 end)

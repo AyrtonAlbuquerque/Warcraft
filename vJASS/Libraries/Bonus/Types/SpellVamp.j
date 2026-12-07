@@ -22,6 +22,10 @@ scope SpellVamp
             return value
         endmethod
 
+        method reset takes integer id returns nothing
+            set vamp[id] = 0
+        endmethod
+
         private static method onDamage takes nothing returns nothing
             if Damage.amount > 0 and Damage.isSpell and vamp[Damage.source.id] > 0 and not Damage.target.isStructure then
                 static if Library_Heal then

@@ -52,6 +52,11 @@ scope AttackRange
                 return 0.
             endif
         endmethod
+
+        method reset takes integer id returns nothing
+            set range[id] = 0
+            set acquisition[id] = 0
+        endmethod
     
         private static method onInit takes nothing returns nothing
             set BONUS_ATTACK_RANGE = RegisterBonus(thistype.allocate())

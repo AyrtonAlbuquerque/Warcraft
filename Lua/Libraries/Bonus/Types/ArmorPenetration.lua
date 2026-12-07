@@ -25,6 +25,10 @@ OnInit("ArmorPenetration", function(requires)
         return value
     end
 
+    function ArmorPenetration:reset(unit)
+        ArmorPenetration.bonus[unit] = nil
+    end
+
     function ArmorPenetration.onDamage()
         if Damage.isAttack and Damage.premitigation > 0 then
             Damage.amount = Damage.premitigation * (1 - GetArmorReduction(Damage.source.unit, Damage.target.unit))
@@ -55,6 +59,10 @@ OnInit("ArmorPenetration", function(requires)
         self:set(unit, self:get(unit) + value)
 
         return value
+    end
+
+    function ArmorPenetrationFlat:reset(unit)
+        ArmorPenetrationFlat.bonus[unit] = nil
     end
 
     BONUS_ARMOR_PENETRATION_FLAT = RegisterBonus(ArmorPenetrationFlat.allocate())

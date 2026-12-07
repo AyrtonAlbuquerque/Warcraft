@@ -83,6 +83,11 @@ library MagicResistance requires NewBonus, DamageInterface
 
             return bonus
         endmethod
+
+        method reset takes integer id returns nothing
+            set check[id] = false
+            set resistance[id] = 0
+        endmethod
     
         private static method onInit takes nothing returns nothing
             set BONUS_MAGIC_RESISTANCE = RegisterBonus(thistype.allocate())

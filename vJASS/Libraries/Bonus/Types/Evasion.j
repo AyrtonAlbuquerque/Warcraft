@@ -154,6 +154,12 @@ library Evasion requires ArcingFloatingText, NewBonus, optional DamageInterface
             return value
         endmethod
 
+        method reset takes integer id returns nothing
+            set miss[id] = 0
+            set pierce[id] = 0
+            set evasion[id] = 0
+        endmethod
+
         static method getEvasion takes unit u returns real
             return evasion[GetUnitUserData(u)]
         endmethod

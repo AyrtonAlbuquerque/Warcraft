@@ -49,6 +49,10 @@ OnInit(function(requires)
         return value
     end
 
+    function LifeSteal:reset(unit)
+        steal[unit] = nil
+    end
+
     function LifeSteal.onDamage()
         if Damage then
             if Damage.amount > 0 and Damage.isAttack and (steal[Damage.source.unit] or 0) > 0 and not Damage.target.isStructure then

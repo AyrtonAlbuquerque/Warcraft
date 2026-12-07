@@ -25,6 +25,10 @@ OnInit("Omnivamp", function(requires)
         return value
     end
 
+    function Omnivamp:reset(unit)
+        bonus[unit] = nil
+    end
+
     function Omnivamp.onDamage()
         if Damage.amount > 0 and (bonus[Damage.source.unit] or 0) > 0 and not Damage.target.isStructure then
             if Heal then

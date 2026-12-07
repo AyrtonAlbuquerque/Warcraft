@@ -1,4 +1,4 @@
-library NewBonus requires Table, Modules
+library NewBonus requires Table, Modules, Indexer
     /* ---------------------------------------- NewBonus v3.0 --------------------------------------- */
     // Credits to Earth Fury for the original Bonus idea
     /* ---------------------------------------- By Chopinski ---------------------------------------- */
@@ -20,6 +20,7 @@ library NewBonus requires Table, Modules
         method get takes unit u returns real defaults 0
         method Set takes unit u, real value returns real defaults 0
         method add takes unit u, real value returns real defaults 0
+        method reset takes integer id returns nothing defaults nothing
     endinterface
 
     struct Bonus extends IBonus
@@ -250,11 +251,29 @@ library NewBonus requires Table, Modules
             endloop
         endmethod
 
+        private static method onDeindex takes nothing returns nothing
+            local integer i = 0
+            local thistype this
+
+            loop
+                exitwhen i > index
+                    set this = struct[array[i]]
+
+                    if this != 0 then
+                        if reset.exists then
+                            call reset(GetUnitUserData(GetIndexUnit()))
+                        endif
+                    endif
+                set i = i + 1
+            endloop
+        endmethod
+
         implement Periodic
 
         private static method onInit takes nothing returns nothing
             set table = HashTable.create()
 
+            call RegisterUnitDeindexEvent(function thistype.onDeindex)
             call RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_DROP_ITEM, function thistype.onDrop)
         endmethod
     endstruct
