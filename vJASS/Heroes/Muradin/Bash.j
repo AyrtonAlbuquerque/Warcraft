@@ -9,7 +9,7 @@ library Bash requires Spell, DamageInterface, Stun, Utilities, NewBonus
     /* ---------------------------------------------------------------------------------------------- */
     globals
         // The raw code of the bash ability
-        private constant integer ABILITY = 'Mrd3'
+        private constant integer ABILITY = 'Mrd4'
         // The stun model
         private constant string  MODEL   = "Abilities\\Spells\\Human\\Thunderclap\\ThunderclapTarget.mdl"
         // The stun model attachment point

@@ -10,7 +10,7 @@ library DwarfEndurance requires Spell, DamageInterface, Modules, Utilities, Heal
     /* -------------------------------------------------------------------------- */
     globals
         // The raw code of the Dwarf Endurance ability
-        private constant integer ABILITY        = 'Mrd4'
+        private constant integer ABILITY        = 'Mrd8'
         // The period at which health is restored
         private constant real    PERIOD         = 0.1
         // The model used

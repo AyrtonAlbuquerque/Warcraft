@@ -1,6 +1,7 @@
 OnInit("Spell", function(requires)
     requires "Class"
     requires "Unit"
+    requires "Indexer"
     requires "RegisterPlayerUnitEvent"
 
     Spell = Class()
@@ -10,6 +11,9 @@ OnInit("Spell", function(requires)
     local event = {}
     local struct = {}
     local learned = {}
+    local castPoint = {}
+    local unitPoint = {}
+    local timer = CreateTimer()
     local location = Location(0, 0)
 
     Spell.sources = Unit.create(nil)
@@ -103,6 +107,38 @@ OnInit("Spell", function(requires)
 
     Spell:property("isEnemy", { get = function(self) return IsUnitEnemy(self.target.unit, self.source.player) end })
 
+    function Spell.__restorePoint(unit)
+        if unitPoint[unit] then
+            BlzSetUnitRealField(unit, UNIT_RF_CAST_POINT, BlzGetUnitRealField(unit, UNIT_RF_CAST_POINT) - unitPoint[unit])
+
+            unitPoint[unit] = nil
+        end
+    end
+
+    function Spell.__applyPoint(unit)
+        Spell.__restorePoint(unit)
+
+        local point = castPoint[Spell.id]
+
+        if point then
+            local current = BlzGetUnitRealField(unit, UNIT_RF_CAST_POINT)
+
+            if point < current then
+                unitPoint[unit] = point - current
+
+                BlzSetUnitRealField(unit, UNIT_RF_CAST_POINT, point)
+            end
+        end
+    end
+
+    function Spell.setCastPoint(id, value)
+        castPoint[id] = value
+    end
+
+    function Spell.getCastPoint(id)
+        return castPoint[id] or 0
+    end
+
     function Spell.register(spell, id)
         if spell and id > 0 then
             struct[id] = spell
@@ -111,7 +147,11 @@ OnInit("Spell", function(requires)
 
     function Spell.registerEffectEvent(ability, code)
         if type(code) == "function" then
-            event[ability] = code
+            if not event[ability] then
+                event[ability] = {}
+            end
+
+            table.insert(event[ability], code)
         end
     end
 
@@ -151,7 +191,7 @@ OnInit("Spell", function(requires)
                 this:onLearn(source, skill, level)
             end
 
-            if this.onTooltip and level == 1 then
+            if this.onTooltip and level == 1 and not (learned[skill] and learned[skill][source]) then
                 spell = {}
                 spell.type = this
                 spell.code = skill
@@ -165,6 +205,10 @@ OnInit("Spell", function(requires)
                 learned[skill][source] = spell
 
                 table.insert(array, spell)
+
+                if #array == 1 then
+                    TimerStart(timer, 1, true, Spell.__onPeriod)
+                end
             end
         end
     end
@@ -175,10 +219,13 @@ OnInit("Spell", function(requires)
         local prevTgt = Spell.targets.unit
         local spell
 
+        Spell.__restorePoint(GetTriggerUnit())
         Spell.__setup(GetTriggerUnit(), GetSpellTargetUnit())
 
         if event[Spell.id] then
-            event[Spell.id]()
+            for i = 1, #event[Spell.id] do
+                event[Spell.id][i]()
+            end
         end
 
         for i = 1, #any do
@@ -190,15 +237,23 @@ OnInit("Spell", function(requires)
                 Spell.tooltip = this:onTooltip(Spell.source.unit, Spell.level, Spell.ability)
 
                 if not learned[Spell.id] then
+                    learned[Spell.id] = {}
+                end
+
+                if not learned[Spell.id][Spell.source.unit] then
                     spell = {}
                     spell.type = this
                     spell.code = Spell.id
                     spell.unit = Spell.source.unit
                     spell.ability = Spell.ability
-                    learned[Spell.id] = {}
+                    
                     learned[Spell.id][Spell.source.unit] = spell
 
                     table.insert(array, spell)
+
+                    if #array == 1 then
+                        TimerStart(timer, 1, true, Spell.__onPeriod)
+                    end
                 end
             end
 
@@ -221,6 +276,7 @@ OnInit("Spell", function(requires)
         local prevSrc = Spell.sources.unit
         local prevTgt = Spell.targets.unit
 
+        Spell.__restorePoint(GetTriggerUnit())
         Spell.__setup(GetTriggerUnit(), GetSpellTargetUnit())
 
         if this then
@@ -287,6 +343,7 @@ OnInit("Spell", function(requires)
         local prevSrc = Spell.sources.unit
         local prevTgt = Spell.targets.unit
 
+        Spell.__applyPoint(GetTriggerUnit())
         Spell.__setup(GetTriggerUnit(), GetSpellTargetUnit())
 
         if this then
@@ -304,8 +361,34 @@ OnInit("Spell", function(requires)
         end
     end
 
+    function Spell.__onDeindex()
+        local source = GetIndexUnit()
+        local i = 1
+
+        unitPoint[source] = nil
+
+        if #array > 0 then
+            while i <= #array do
+                local self = array[i]
+
+                if self.unit == source then
+                    learned[self.code][source] = nil
+
+                    array[i] = array[#array]
+                    array[#array] = nil
+                else
+                    i = i + 1
+                end
+            end
+
+            if #array == 0 then
+                PauseTimer(timer)
+            end
+        end
+    end
+
     function Spell.onInit()
-        TimerStart(CreateTimer(), 1, true, Spell.__onPeriod)
+        RegisterUnitDeindexEvent(Spell.__onDeindex)
         RegisterPlayerUnitEvent(EVENT_PLAYER_HERO_SKILL, Spell.__onLearning)
         RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_SPELL_CAST, Spell.__onStarting)
         RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_SPELL_EFFECT, Spell.__onCasting)
@@ -327,5 +410,13 @@ OnInit("Spell", function(requires)
 
     function RegisterAnySpellEvent(code)
         Spell.registerAnyEvent(code)
+    end
+
+    function GetAbilityCastingPoint(id)
+        return Spell.getCastPoint(id)
+    end
+
+    function SetAbilityCastingPoint(id, value)
+        Spell.setCastPoint(id, value)
     end
 end)

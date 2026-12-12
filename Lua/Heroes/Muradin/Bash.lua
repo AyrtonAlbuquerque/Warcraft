@@ -13,7 +13,7 @@ OnInit("Bash", function (requires)
     --                                       Configuration                                       --
     -- ----------------------------------------------------------------------------------------- --
     -- The raw code of the bash ability
-    local ABILITY = S2A('Mrd3')
+    local ABILITY = S2A('Mrd4')
     -- The stun model
     local MODEL   = "Abilities\\Spells\\Human\\Thunderclap\\ThunderclapTarget.mdl"
     -- The stun model attachment point

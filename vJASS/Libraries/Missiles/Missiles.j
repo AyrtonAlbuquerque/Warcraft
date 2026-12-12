@@ -1167,6 +1167,11 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
                     set dilation = 1
                 endif
 
+                if unit != null and GetUnitAbilityLevel(unit, 'Amrf') == 0 then
+                    call UnitAddAbility(unit, 'Amrf')
+                    call UnitRemoveAbility(unit, 'Amrf')
+                endif
+
                 if id == 0 then
                     call TimerStart(timer, PERIOD, true, function thistype.move)
                 endif

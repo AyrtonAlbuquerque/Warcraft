@@ -11,7 +11,7 @@ OnInit("DwarfEndurance", function (requires)
     --                                       Configuration                                       --
     -- ----------------------------------------------------------------------------------------- --
     -- The raw code of the Dwarf Endurance ability
-    local ABILITY        = S2A('Mrd4')
+    local ABILITY        = S2A('Mrd8')
     -- The period at which health is restored
     local PERIOD         = 0.1
     -- The model used

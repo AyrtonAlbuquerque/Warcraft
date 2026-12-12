@@ -602,6 +602,11 @@ OnInit("Missiles", function(requires)
                 dilation = 1.
             end
 
+            if self.unit and GetUnitAbilityLevel(self.unit, S2A('Amrf')) == 0 then
+                UnitAddAbility(self.unit, S2A('Amrf'))
+                UnitRemoveAbility(self.unit, S2A('Amrf'))
+            end
+
             if id == 0 then
                 TimerStart(timer, PERIOD, true, Missile.__move)
             end

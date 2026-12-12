@@ -1,4 +1,4 @@
-library Spell requires Unit, Table, RegisterPlayerUnitEvent
+library Spell requires Unit, Table, RegisterPlayerUnitEvent, Indexer
     private interface ISpell
         method onEnd takes nothing returns nothing defaults nothing
         method onCast takes nothing returns nothing defaults nothing
@@ -13,10 +13,12 @@ library Spell requires Unit, Table, RegisterPlayerUnitEvent
         private static method onInit takes nothing returns nothing
             set event = Table.create()
             set struct = Table.create()
+            set castPoint = Table.create()
             set sources = Unit.create(null)
             set targets = Unit.create(null)
             set learned = HashTable.create()
 
+            call RegisterUnitDeindexEvent(function thistype.onDeindex)
             call RegisterPlayerUnitEvent(EVENT_PLAYER_HERO_SKILL, function thistype.onLearning)
             call RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_SPELL_CAST, function thistype.onStarting)
             call RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_SPELL_EFFECT, function thistype.onCasting)
@@ -29,8 +31,10 @@ library Spell requires Unit, Table, RegisterPlayerUnitEvent
     struct Spell extends ISpell
         private static Table struct
         private static Table event
+        private static Table castPoint
         private static HashTable learned
         private static integer key = -1
+        private static real array unitPoint
         private static thistype array array
         private static timer timer = CreateTimer()
         private static Unit sources
@@ -175,11 +179,64 @@ library Spell requires Unit, Table, RegisterPlayerUnitEvent
             return IsUnitEnemy(target.unit, source.player)
         endmethod
 
+        private method remove takes integer i returns integer
+            call learned[code].remove(GetUnitUserData(unit))
+
+            set unit = null
+            set abil = null
+            set array[i] = array[key]
+            set key = key - 1
+
+            if key < 0 then
+                call PauseTimer(timer)
+            endif
+
+            call deallocate()
+
+            return i - 1
+        endmethod
+
         private static method setup takes unit src, unit tgt returns nothing
             if GetUnitAbilityLevel(src, 'Aloc') == 0 then
                 set source = src
                 set target = tgt
             endif
+        endmethod
+
+        private static method applyPoint takes unit u returns nothing
+            local integer i = GetUnitUserData(u)
+
+            call restorePoint(u)
+
+            if castPoint.real.has(id) then
+                if castPoint.real[id] < BlzGetUnitRealField(u, UNIT_RF_CAST_POINT) then
+                    set unitPoint[i] = castPoint.real[id] - BlzGetUnitRealField(u, UNIT_RF_CAST_POINT)
+
+                    call BlzSetUnitRealField(u, UNIT_RF_CAST_POINT, castPoint.real[id])
+                endif
+            endif
+        endmethod
+
+        private static method restorePoint takes unit u returns nothing
+            local integer i = GetUnitUserData(u)
+
+            if unitPoint[i] != 0 then
+                call BlzSetUnitRealField(u, UNIT_RF_CAST_POINT, BlzGetUnitRealField(u, UNIT_RF_CAST_POINT) - unitPoint[i])
+
+                set unitPoint[i] = 0
+            endif
+        endmethod
+
+        static method setCastPoint takes integer id, real value returns nothing
+            set castPoint.real[id] = value
+        endmethod
+
+        static method getCastPoint takes integer id returns real
+            if castPoint.real.has(id) then
+                return castPoint.real[id]
+            endif
+
+            return 0.
         endmethod
 
         static method register takes ISpell spell, integer id returns nothing
@@ -229,7 +286,7 @@ library Spell requires Unit, Table, RegisterPlayerUnitEvent
                     call onLearn(source, skill, level)
                 endif
 
-                if onTooltip.exists and level == 1 then
+                if onTooltip.exists and level == 1 and not learned[skill].has(GetUnitUserData(source)) then
                     set spell = thistype.allocate()
                     set spell.type = this
                     set spell.code = skill
@@ -254,6 +311,7 @@ library Spell requires Unit, Table, RegisterPlayerUnitEvent
             local unit prevTgt = targets.unit
             local thistype spell
 
+            call restorePoint(GetTriggerUnit())
             call setup(GetTriggerUnit(), GetSpellTargetUnit())
             call TriggerEvaluate(event.trigger[id])
             call TriggerEvaluate(any)
@@ -300,6 +358,7 @@ library Spell requires Unit, Table, RegisterPlayerUnitEvent
             local unit prevSrc = sources.unit
             local unit prevTgt = targets.unit
 
+            call restorePoint(GetTriggerUnit())
             call setup(GetTriggerUnit(), GetSpellTargetUnit())
 
             if this != 0 then
@@ -375,6 +434,7 @@ library Spell requires Unit, Table, RegisterPlayerUnitEvent
             local unit prevSrc = sources.unit
             local unit prevTgt = targets.unit
 
+            call applyPoint(GetTriggerUnit())
             call setup(GetTriggerUnit(), GetSpellTargetUnit())
 
             if this != 0 then
@@ -395,6 +455,26 @@ library Spell requires Unit, Table, RegisterPlayerUnitEvent
             set prevTgt = null
         endmethod
 
+        private static method onDeindex takes nothing returns nothing
+            local unit source = GetIndexUnit()
+            local integer i = 0
+            local thistype this
+
+            set unitPoint[GetUnitUserData(source)] = 0
+
+            loop
+                exitwhen i > key
+                    set this = array[i]
+
+                    if unit == source then
+                        set i = remove(i)
+                    endif
+                set i = i + 1
+            endloop
+
+            set source = null
+        endmethod
+
         implement Initializer
     endstruct
 
@@ -411,5 +491,13 @@ library Spell requires Unit, Table, RegisterPlayerUnitEvent
 
     function RegisterAnySpellEvent takes code onCast returns nothing
         call Spell.registerAnyEvent(onCast)
+    endfunction
+
+    function GetAbilityCastingPoint takes integer id returns real
+        return Spell.getCastPoint(id)
+    endfunction
+
+    function SetAbilityCastingPoint takes integer id, real value returns nothing
+        call Spell.setCastPoint(id, value)
     endfunction
 endlibrary
