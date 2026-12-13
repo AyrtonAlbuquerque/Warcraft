@@ -1,4 +1,4 @@
-library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBounds
+library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBounds, Table
     /* ---------------------------------------- Missiles v3.0 --------------------------------------- */
     // Thanks and Credits to BPower, Dirac and Vexorian for their Missile Libraries from which i based
     // this Missiles library. Credits and thanks to AGD for the effect orientation ideas.
@@ -17,6 +17,8 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
         private constant real    COLLISION_SIZE     = 128.
         // item size used in z collision
         private constant real    ITEM_SIZE          = 16.
+        // the number of samples used for Bezier curves
+        private constant integer SAMPLES = 100
     endglobals
     
     /* ---------------------------------------------------------------------------------------------- */
@@ -433,61 +435,88 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
     /* ----------------------------------------------------------------------------------------- */
     private module OnMove
         if target != null and GetUnitTypeId(target) != 0 and UnitAlive(target) then
+            set t = origin.distance
+
             call impact.move(GetUnitX(target), GetUnitY(target), GetUnitFlyHeight(target) + toZ)
 
             set dx = impact.x - x
             set dy = impact.y - y
             set angle = Atan2(dy, dx)
             set traveled = origin.distance - SquareRoot(dx*dx + dy*dy)
+
+            if easing != Easing.Linear then
+                set progress = progress * origin.distance / t
+            endif
         else
             set angle = origin.angle
             set target = null
         endif
 
+        set direct = easing != Easing.Linear and turn == 0
         set ds = speed * PERIOD * dilation
         set speed = speed + acceleration
-        set traveled = traveled + ds
+
+        if easing == Easing.Linear then
+            set traveled = traveled + ds
+            set progress = traveled
+        elseif direct then
+            set progress = progress + ds
+            set traveled = origin.distance * Easing.evaluate(easing, progress/origin.distance)
+        else
+            set t = Easing.evaluate(easing, progress/origin.distance)
+            set progress = progress + ds
+            set ds = origin.distance * (Easing.evaluate(easing, progress/origin.distance) - t)
+            set traveled = traveled + ds
+        endif
 
         if not .onMove.exists then
-            if turn != 0 and not (Cos(curvature - angle) >= Cos(turn)) then
-                if Sin(angle - curvature) >= 0 then
-                    set curvature = curvature + turn
-                else
-                    set curvature = curvature - turn
-                endif
+            set pitch = origin.alpha
+
+            if direct then
+                set curvature = origin.angle
+                set yaw = curvature
+                set x = origin.x + traveled * Cos(yaw)
+                set y = origin.y + traveled * Sin(yaw)
             else
-                set curvature = angle
+                if turn != 0 and not (Cos(curvature - angle) >= Cos(turn)) then
+                    if Sin(angle - curvature) >= 0 then
+                        set curvature = curvature + turn
+                    else
+                        set curvature = curvature - turn
+                    endif
+                else
+                    set curvature = angle
+                endif
+
+                set yaw = curvature
+                set x = x + ds * Cos(yaw)
+                set y = y + ds * Sin(yaw)
             endif
 
-            set yaw = curvature
-            set pitch = origin.alpha
-            set x = x + ds * Cos(yaw)
-            set y = y + ds * Sin(yaw)
             set px = x
             set py = y
 
-            if height != 0 or origin.slope != 0 then
-                set z = 4 * height * traveled * (origin.distance - traveled)/(origin.square) + origin.slope * traveled + origin.z
-                set pitch = pitch - Atan(((4 * height) * (2 * traveled - origin.distance))/(origin.square))
+            if direct and smoothPath then
+                set q = RMinBJ(progress, origin.distance)
+            else
+                set q = traveled
             endif
-            
+
+            if height != 0 or origin.slope != 0 then
+                set z = 4 * height * q * (origin.distance - q)/(origin.square) + origin.slope * traveled + origin.z
+                set pitch = pitch - Atan(((4 * height) * (2 * q - origin.distance))/(origin.square))
+            endif
+
             if bend != 0 then
-                set dx = 4 * bend * traveled * (origin.distance - traveled)/(origin.square)
-                set angle = yaw + bj_PI/2
-                set x = x + dx * Cos(angle)
-                set y = y + dx * Sin(angle)
-                set yaw = yaw + Atan(-((4 * bend) * (2 * traveled - origin.distance))/(origin.square))
+                set dx = 4 * bend * q * (origin.distance - q)/(origin.square)
+                set x = x - dx * Sin(yaw)
+                set y = y + dx * Cos(yaw)
+                set yaw = yaw + Atan(-((4 * bend) * (2 * q - origin.distance))/(origin.square))
             endif
 
             if flatPath then
-                set dx = GetLocZ(impact.x, impact.y)
-                set dy = origin.z - origin.offset
-
-                if dy < dx then
-                    set dx = dy
-                endif
-
-                set dx = dx + origin.offset + (impact.offset - origin.offset) * traveled / origin.distance + 4 * height * traveled * (origin.distance - traveled)/(origin.square)
+                set dx = RMinBJ(GetLocZ(impact.x, impact.y), origin.z - origin.offset)
+                set dx = dx + origin.offset + (impact.offset - origin.offset) * traveled / origin.distance + 4 * height * q * (origin.distance - q)/(origin.square)
                 set dy = GetLocZ(x, y)
 
                 if dy > dx and not clipping then
@@ -496,8 +525,23 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
                     set z = dx
                 endif
 
-                set pitch = Atan((impact.offset - origin.offset)/origin.distance) - Atan(((4 * height) * (2 * traveled - origin.distance))/(origin.square))
+                set pitch = Atan((impact.offset - origin.offset)/origin.distance) - Atan(((4 * height) * (2 * q - origin.distance))/(origin.square))
             endif
+
+            if direct then
+                set dx = x - lastX
+                set dy = y - lastY
+                set q = z - lastZ
+
+                if dx*dx + dy*dy + q*q > 0.01 then
+                    set yaw = Atan2(dy, dx)
+                    set pitch = Atan2(q, SquareRoot(dx*dx + dy*dy))
+                endif
+            endif
+
+            set lastX = x
+            set lastY = y
+            set lastZ = z
         else
             call .onMove()
         endif
@@ -653,7 +697,7 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
     endmodule
     
     private module OnFinish
-        if traveled >= origin.distance - 0.0001 then
+        if progress  >= origin.distance - 0.0001 then
             set finished = true
 
             if .onFinish.exists then
@@ -791,6 +835,181 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
         endmethod
     endstruct
 
+    struct Easing extends array
+        private static HashTable cache
+
+        static constant integer Linear       = 0
+        static constant integer InSine       = 1
+        static constant integer OutSine      = 2
+        static constant integer InOutSine    = 3
+        static constant integer InQuad       = 4
+        static constant integer OutQuad      = 5
+        static constant integer InOutQuad    = 6
+        static constant integer InCubic      = 7
+        static constant integer OutCubic     = 8
+        static constant integer InOutCubic   = 9
+        static constant integer InQuart      = 10
+        static constant integer OutQuart     = 11
+        static constant integer InOutQuart   = 12
+        static constant integer InQuint      = 13
+        static constant integer OutQuint     = 14
+        static constant integer InOutQuint   = 15
+        static constant integer InExpo       = 16
+        static constant integer OutExpo      = 17
+        static constant integer InOutExpo    = 18
+        static constant integer InCirc       = 19
+        static constant integer OutCirc      = 20
+        static constant integer InOutCirc    = 21
+        static constant integer InBack       = 22
+        static constant integer OutBack      = 23
+        static constant integer InOutBack    = 24
+        static constant integer InElastic    = 25
+        static constant integer OutElastic   = 26
+        static constant integer InOutElastic = 27
+        static constant integer InBounce     = 28
+        static constant integer OutBounce    = 29
+        static constant integer InOutBounce  = 30
+
+        private static method axis takes real a, real b, real u returns real
+            local real v = 1 - u
+
+            return 3*v*v*u*a + 3*v*u*u*b + u*u*u
+        endmethod
+
+        private static method sample takes integer kind, real t returns real
+            local Table points = kind
+            local integer i = R2I(t * SAMPLES)
+            local real a = points.real[i]
+
+            return a + (points.real[i + 1] - a) * (t * SAMPLES - i)
+        endmethod
+
+        private static method bounceOut takes real t returns real
+            if t < 1./2.75 then
+                return 7.5625*t*t
+            elseif t < 2./2.75 then
+                set t = t - 1.5/2.75
+                return 7.5625*t*t + 0.75
+            elseif t < 2.5/2.75 then
+                set t = t - 2.25/2.75
+                return 7.5625*t*t + 0.9375
+            endif
+
+            set t = t - 2.625/2.75
+            
+            return 7.5625*t*t + 0.984375
+        endmethod
+
+        private static method easeIn takes integer family, real t returns real
+            if t <= 0 then
+                return 0.
+            elseif t >= 1 then
+                return 1.
+            elseif family == 0 then
+                return 1 - Cos(t*bj_PI / 2)
+            elseif family == 1 then
+                return t*t
+            elseif family == 2 then
+                return t*t*t
+            elseif family == 3 then
+                return t*t*t*t
+            elseif family == 4 then
+                return t*t*t*t*t
+            elseif family == 5 then
+                return Pow(2, 10*t - 10)
+            elseif family == 6 then
+                return 1 - SquareRoot(1 - t*t)
+            elseif family == 7 then
+                return t*t*(2.70158*t - 1.70158)
+            elseif family == 8 then
+                return -Pow(2, 10*t - 10) * Sin((10*t - 10.75) * 2*bj_PI/3)
+            endif
+
+            return 1 - bounceOut(1 - t)
+        endmethod
+
+        static method bezier takes real x1, real y1, real x2, real y2 returns integer
+            local integer i = 0
+            local integer j
+            local real high
+            local real low
+            local real x
+            local real u
+            local Table points
+            local integer first
+            local integer second
+
+            set x1 = RMaxBJ(0, RMinBJ(1, x1))
+            set x2 = RMaxBJ(0, RMinBJ(1, x2))
+            set y1 = RMaxBJ(-49, RMinBJ(49, y1))
+            set y2 = RMaxBJ(-49, RMinBJ(49, y2))
+            set first = R2I(x1*1000 + 0.5)*100000 + R2I(y1*1000 + 50000.5)
+            set second = R2I(x2*1000 + 0.5)*100000 + R2I(y2*1000 + 50000.5)
+
+            if cache[first].has(second) then
+                return cache[first][second]
+            endif
+
+            set points = Table.create()
+
+            loop
+                exitwhen i > SAMPLES
+                    set j = 0
+                    set low = 0
+                    set high = 1
+                    set x = I2R(i) / SAMPLES
+
+                    loop
+                        exitwhen j == 20
+                            set u = (low + high) / 2
+
+                            if axis(x1, x2, u) < x then
+                                set low = u
+                            else
+                                set high = u
+                            endif
+                        set j = j + 1
+                    endloop
+
+                    set points.real[i] = axis(y1, y2, (low + high)/2)
+                set i = i + 1
+            endloop
+
+            set cache[first][second] = points
+
+            return points
+        endmethod
+
+        static method evaluate takes integer kind, real t returns real
+            local integer family = (kind - 1) / 3
+            local integer direction = kind - 1 - 3*family
+
+            if t <= 0 then
+                return 0.
+            elseif t >= 1 then
+                return 1.
+            elseif kind == Linear then
+                return t
+            elseif kind > InOutBounce then
+                return sample(kind, t)
+            endif
+
+            if direction == 0 then
+                return easeIn(family, t)
+            elseif direction == 1 then
+                return 1 - easeIn(family, 1 - t)
+            elseif t < 0.5 then
+                return easeIn(family, 2*t) / 2
+            endif
+
+            return 1 - easeIn(family, 2 - 2*t) / 2
+        endmethod
+
+        private static method onInit takes nothing returns nothing
+            set cache = HashTable.create()
+        endmethod
+    endstruct
+
     struct MissileGroup
         readonly List group
         
@@ -889,8 +1108,12 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
         private real toZ
         private real time
         private real bend
+        private real lastX
+        private real lastY
+        private real lastZ
         private real sight
         private real height
+        private real progress
         private real curvature
         private unit dummy
         private integer pkey
@@ -922,11 +1145,13 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
         integer data
         integer type
         player owner
+        integer easing
         real collision
         boolean autoroll
         boolean collideZ
         boolean flatPath
         boolean clipping
+        boolean smoothPath
         real acceleration
 
         method operator arc= takes real value returns nothing
@@ -993,7 +1218,7 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
         endmethod
 
         method operator duration= takes real flightTime returns nothing
-            set speed = RMaxBJ(0.00000001, (origin.distance - traveled)/RMaxBJ(0.00000001, flightTime))
+            set speed = RMaxBJ(0.00000001, (origin.distance - progress)/RMaxBJ(0.00000001, flightTime))
             set time = flightTime
         endmethod
         
@@ -1026,6 +1251,7 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
         endmethod
 
         method bounce takes nothing returns nothing
+            set progress = 0
             set traveled = 0
             set finished = false
 
@@ -1034,6 +1260,7 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
 
         method deflect takes real tx, real ty, real tz returns nothing
             set toZ = tz
+            set progress = 0
             set traveled = 0
             set target = null
             set finished = false
@@ -1195,6 +1422,7 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
             set damage = 0
             set unit = null
             set tileset = 0
+            set progress = 0
             set traveled = 0
             set owner = null
             set dummy = null
@@ -1209,6 +1437,8 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
             set launched = false
             set finished = false
             set collideZ = false
+            set smoothPath = true
+            set easing = Easing.Linear
         endmethod
 
         private method remove takes integer i returns integer
@@ -1248,6 +1478,8 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
         
         private static method move takes nothing returns nothing
             local unit u
+            local real t
+            local real q
             local real dx
             local real dy
             local real ds
@@ -1257,6 +1489,7 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
             local integer i = 0
             local integer j = 0
             local integer k = 0
+            local boolean direct
             local thistype this
             local thistype missile
 
@@ -1382,6 +1615,9 @@ library Missiles requires Effect, Dummy, Modules, Utilities, TimerUtils, WorldBo
             set this.x = x
             set this.y = y
             set this.z = origin.z
+            set lastX = x
+            set lastY = y
+            set lastZ = origin.z
             set this.toZ = toZ
             set cliff = GetTerrainCliffLevel(x, y)
             

@@ -22,6 +22,7 @@ library Dummy requires TimerUtils, WorldBounds
     /*                                           System                                          */
     /* ----------------------------------------------------------------------------------------- */
     struct Dummy
+        private static integer size = 0
         private static group group = CreateGroup()
         private static location location = Location(0, 0)
         private static player player = Player(PLAYER_NEUTRAL_PASSIVE)
@@ -33,6 +34,8 @@ library Dummy requires TimerUtils, WorldBounds
 
         static method recycle takes unit dummy returns nothing
             if GetUnitTypeId(dummy) == DUMMY then
+                set size = size + 1
+
                 call GroupAddUnit(group, dummy)
                 call SetUnitX(dummy, WorldBounds.maxX)
                 call SetUnitY(dummy, WorldBounds.maxY)
@@ -49,7 +52,8 @@ library Dummy requires TimerUtils, WorldBounds
                 set owner = player
             endif
             
-            if BlzGroupGetSize(group) > 0 then
+            if size > 0 then
+                set size = size - 1
                 set bj_lastCreatedUnit = FirstOfGroup(group)
 
                 call PauseUnit(bj_lastCreatedUnit, false)
@@ -60,6 +64,7 @@ library Dummy requires TimerUtils, WorldBounds
                 call SetUnitFlyHeight(bj_lastCreatedUnit, z - GetLocationZ(location), 0)
                 call SetUnitFacing(bj_lastCreatedUnit, face*bj_RADTODEG)
                 call SetUnitOwner(bj_lastCreatedUnit, owner, false)
+                call SetUnitAnimationByIndex(bj_lastCreatedUnit, 90)
             else
                 set bj_lastCreatedUnit = CreateUnit(owner, DUMMY, x, y, face*bj_RADTODEG)
 
@@ -103,7 +108,8 @@ library Dummy requires TimerUtils, WorldBounds
             local unit u
 
             loop
-                exitwhen i == 150
+                exitwhen i == 120
+                    set size = size + 1
                     set u = CreateUnit(player, DUMMY, WorldBounds.maxX, WorldBounds.maxY, 0)
 
                     call PauseUnit(u, false)

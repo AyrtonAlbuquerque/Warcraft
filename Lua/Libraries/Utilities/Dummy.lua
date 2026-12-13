@@ -37,8 +37,9 @@ OnInit("Dummy", function(requires)
             SetUnitY(bj_lastCreatedUnit, y)
             MoveLocation(location, x, y)
             SetUnitFlyHeight(bj_lastCreatedUnit, z - GetLocationZ(location), 0)
-            SetUnitFacing(bj_lastCreatedUnit, face*bj_RADTODEG)
+            BlzSetUnitFacingEx(bj_lastCreatedUnit, face*bj_RADTODEG)
             SetUnitOwner(bj_lastCreatedUnit, owner, false)
+            SetUnitAnimationByIndex(bj_lastCreatedUnit, 90)
         else
             bj_lastCreatedUnit = CreateUnit(owner, Dummy.type, x, y, face*bj_RADTODEG)
 
@@ -62,7 +63,7 @@ OnInit("Dummy", function(requires)
     end
 
     function Dummy.onInit()
-        for i = 0, 150 do
+        for i = 0, 120 do
             local unit = CreateUnit(player, Dummy.type, WorldBounds.maxX, WorldBounds.maxY, 0)
 
             PauseUnit(unit, false)
